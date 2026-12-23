@@ -6,8 +6,8 @@ This repository uses three long-lived channels:
 - `main` is the beta-tester branch. It is updated by promotion pull requests from `dev`.
 - `production` is a release channel represented by immutable `vMAJOR.MINOR.PATCH` tags on commits contained in `main`.
 
-v1 targets Winter Field Day, Jan 23-24, 2027: a Windows/macOS/Linux desktop
-GUI, a TUI, and a headless node for Raspberry Pi. See
+v1 is a Windows/macOS/Linux desktop GUI, a TUI, an iOS app and a headless node
+for Raspberry Pi. It has a side-by-side trial at Winter Field Day, Jan 23-24, 2027. See
 [the design spec](V1_DESIGN_SPEC.md).
 
 ## Normal Flow

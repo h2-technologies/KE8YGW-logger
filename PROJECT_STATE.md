@@ -3,19 +3,23 @@
 Verified state of the v1 build. Update it in the same pull request as the work.
 The plan and every decision are in [the design spec](docs/V1_DESIGN_SPEC.md).
 
-As of Oct 30, 2026. Version `1.0.0-alpha.0`.
+As of Dec 23, 2026. Version `1.0.0-alpha.0`.
 
 ## Milestones
 
-| Milestone | Dates | Status |
+Winter Field Day 2027 is a side-by-side trial: N3FJP keeps the official log and
+ours reads from it. See section 2 of the spec.
+
+| Milestone | For the January trial | Status |
 | --- | --- | --- |
-| 0 Reset and skeleton | Oct 30 to Nov 1 | Done, pending merge of the reset pull request |
-| 1 Core log and clock | Nov 2 to Nov 15 | Not started |
-| 2 WFD engine and exports | Nov 16 to Nov 29 | Not started |
-| 3 Sync, accounts, join | Nov 30 to Dec 13 | Not started |
-| 4 GUI, FLRig, N3FJP inbound | Dec 14 to Dec 27 | Not started |
-| 5 N3FJP outbound, TUI, relay | Dec 28 to Jan 10 | Not started |
-| 6 Hardening, packaging | Jan 11 to Jan 22 | Not started |
+| 0 Reset and skeleton | Yes | Done, merged into `dev` Dec 23 |
+| 1 Core log and clock | Yes, first | Not started |
+| 2 WFD engine and exports | Yes, second | Not started |
+| 4 (part) N3FJP inbound, read-only | Yes, third | Not started |
+| 3 Sync, accounts, join | Only if the above are solid | Not started |
+| 4 GUI, iOS, FLRig, N3FJP inbound | Desktop screens and FLRig only if the above are solid | Not started |
+| 5 N3FJP outbound, TUI, relay | No | Not started |
+| 6 Hardening, packaging | No | Not started |
 
 Fixed dates: club dress rehearsal Sat Jan 9; feature freeze Sun Jan 10;
 Winter Field Day Jan 23-24, 2027; logs due at winterfieldday.org by 23:59 UTC
@@ -47,7 +51,10 @@ on March 1, 2027.
 - Build `sections.toml` from the official ARRL and RAC lists and cross-check it
   against the LOCATION choices on WFDA's submission form (Milestone 2).
 - Confirm the N3FJP Winter Field Day Contest Log class field follows the 2027
-  naming (Milestone 4).
+  naming, and whether its API announces contacts logged at other networked PCs
+  (before the Jan 9 rehearsal).
+- Run the N3FJP network protocol test in section 10 of the spec on a copied log
+  before building outbound.
 - Branch protection: if `dev` or `main` require the old CI job names, switch
   the required check to `CI result`, which this CI still reports.
 

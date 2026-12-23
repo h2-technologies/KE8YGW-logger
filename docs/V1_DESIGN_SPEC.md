@@ -1,10 +1,10 @@
 # KE8YGW Logger v1 Design Spec
 
-Austin Hadley, KE8YGW · written Oct 29, 2026 · decisions updated Oct 30, 2026
+Austin Hadley, KE8YGW · written Oct 29, 2026 · decisions updated Dec 23, 2026
 
 > This file is the master copy of the spec from Milestone 0 on. Change it through pull requests; the Claude Doc it was exported from is a read-only snapshot.
 
-KE8YGW Logger v1 is a peer-to-peer, offline-first logger that lets 2 to 10 stations at one Winter Field Day site log into one merged, scored, exportable log. It must be on the air for **Winter Field Day, Jan 23-24, 2027** (rules: [WFD 2027 v3](https://winterfieldday.org/downloads/2027-rules-v3.pdf)). This spec is written for Claude Code to implement; where it says "decision", build it that way.
+KE8YGW Logger v1 is a peer-to-peer, offline-first logger that lets 2 to 10 stations at one Winter Field Day site log into one merged, scored, exportable log. At **Winter Field Day, Jan 23-24, 2027** (rules: [WFD 2027 v3](https://winterfieldday.org/downloads/2027-rules-v3.pdf)) it runs beside N3FJP as a read-only trial; N3FJP keeps the official log (decided Dec 23, 2026, see section 2). This spec is written for Claude Code to implement; where it says "decision", build it that way.
 
 ## 1. Overview and goals
 
@@ -19,7 +19,7 @@ KE8YGW Logger v1 is a peer-to-peer, offline-first logger that lets 2 to 10 stati
 - Two-way sync with N3FJP, and rig control through FLRig.
 - No QSO is ever lost: a crash or power cut loses nothing that was acknowledged on screen.
 
-**Non-goals for v1:** POTA/SOTA workflows, state QSO parties, N1MM+, Log4OM, HamRS, QRZ and Club Log, UBN reports, web UI, mobile, third-party plugins, AI features.
+**Non-goals for v1:** POTA/SOTA workflows, state QSO parties, N1MM+, Log4OM, HamRS, QRZ and Club Log, UBN reports, web UI, Android, third-party plugins, AI features.
 
 **Locked decisions**
 
@@ -34,8 +34,9 @@ KE8YGW Logger v1 is a peer-to-peer, offline-first logger that lets 2 to 10 stati
 | Checker role | May edit and tombstone other stations' QSOs |
 | Dupes | Gossip every QSO; earliest HLC wins; staleness badge when a peer is out of contact |
 | Contests | Definitions are versioned data files (`wfd-2027`) plus Rust rule kinds |
-| Platforms | Windows, macOS and Linux all first-class, plus Raspberry Pi (aarch64 Linux) for headless nodes; v1 = desktop GUI + TUI, v2 = web UI, v3 = mobile |
-| Integrations in v1 | N3FJP two-way, FLRig, ADIF/Cabrillo files; N1MM+ two-way comes after v1 |
+| Platforms | Windows, macOS and Linux all first-class, plus Raspberry Pi (aarch64 Linux) for headless nodes, and iPhone and iPad; v1 = desktop GUI + TUI + iOS app, v2 = web UI, v3 = Android |
+| Integrations in v1 | N3FJP two-way (read-only at WFD 2027), FLRig, ADIF/Cabrillo files; N1MM+ two-way comes after v1 |
+| WFD 2027 | Side-by-side trial: N3FJP keeps the official log and the club submits its file; ours only reads from N3FJP |
 | Plugins | No dynamic plugins in v1; WASM host in v2 |
 | Grant | ARDC grant set aside for now |
 | License | MIT, unchanged from v0.5.1 |
@@ -44,28 +45,27 @@ KE8YGW Logger v1 is a peer-to-peer, offline-first logger that lets 2 to 10 stati
 
 ## 2. Scope and milestones
 
-v1 is the whole path for one event, Winter Field Day: log, sync, score, export, N3FJP, FLRig, GUI and TUI. Everything else waits.
+v1 is the whole path for one event, Winter Field Day: log, sync, score, export, N3FJP, FLRig, GUI, TUI and the iOS app. Everything else waits.
 
-```mermaid
-gantt
-    title Plan to Winter Field Day 2027
-    dateFormat YYYY-MM-DD
-    axisFormat %b %d
-    section Milestones
-    0 Reset and skeleton           :2026-10-30, 2026-11-02
-    1 Core log and clock           :2026-11-02, 2026-11-16
-    2 WFD engine and exports       :2026-11-16, 2026-11-30
-    3 Sync, accounts, join         :2026-11-30, 2026-12-14
-    4 GUI, FLRig, N3FJP inbound    :2026-12-14, 2026-12-28
-    5 N3FJP outbound, TUI, relay   :2026-12-28, 2027-01-11
-    6 Hardening, packaging         :2027-01-11, 2027-01-23
-    section Fixed dates
-    Club dress rehearsal           :milestone, 2027-01-09, 0d
-    Feature freeze                 :milestone, 2027-01-10, 0d
-    Winter Field Day               :crit, 2027-01-23, 2027-01-25
-```
+**Winter Field Day 2027 is a side-by-side trial** (decided Dec 23, 2026). On that date only Milestone 0 was done, so N3FJP keeps the official log and ours reads from it. Work in this order:
 
-The plan has 12 weeks from Monday Nov 2. The club dress rehearsal is Sat Jan 9 and the feature freeze is Sun Jan 10; the last two weeks are fixes only. Logs are due at winterfieldday.org by 23:59 UTC on March 1.
+1. Milestone 1, core log and clock.
+2. Milestone 2, WFD engine and exports.
+3. N3FJP inbound, read-only, pulled forward from Milestone 4.
+4. Only if the first three are solid by the rehearsal: sync between stations, the desktop screens and FLRig.
+
+Nothing in the trial writes to N3FJP: no adds, edits, deletes, SQL or rig polls. Build it so that a trial node has no code path that can.
+
+| Fixed date | What |
+| --- | --- |
+| Sat Jan 9 | Club dress rehearsal |
+| Sun Jan 10 | Feature freeze for the trial; fixes only until the event |
+| Jan 23-24 | Winter Field Day |
+| Mar 1, 23:59 UTC | Logs due at winterfieldday.org; the club submits N3FJP's file |
+
+**Judging the trial.** Afterwards, compare our contact count, dupes, QSO points, score and Cabrillo file with N3FJP's, record by record. Every difference is explained or becomes a bug, and ours is not the official log at any event until none is left.
+
+Milestones 3 to 6 get dates after the trial.
 
 | Milestone | Done when |
 | --- | --- |
@@ -73,13 +73,13 @@ The plan has 12 weeks from Monday Nov 2. The club dress rehearsal is Sat Jan 9 a
 | 1 Core log and clock | Signed events, HLC, per-station JSONL with verify and repair, projector into SurrealDB, CLI to append and verify; the `kill -9` durability test passes |
 | 2 WFD engine and exports | `wfd-2027.toml`, exchange parsing, dupes, points, objectives, live score; Cabrillo and ADIF with preflight; golden tests pass |
 | 3 Sync, accounts, join | mDNS, TLS gossip, join with approval, roles, merge and conflicts; partition simulation and property tests converge |
-| 4 GUI, FLRig, N3FJP inbound | Entry, log, score, objectives, stations and export screens; FLRig connector with multi-radio config; N3FJP inbound against the real program, ready for the Jan 9 rehearsal |
-| 5 N3FJP outbound, TUI, relay | N3FJP outbound adds against the real program; minimal TUI; relay at ke8ygw.h2tech.dev; network helper on Linux and Windows |
-| 6 Hardening, packaging | Rehearsal fixes, installers for three OSes (Windows signed, macOS notarized), 2-hour 10-node soak test, operator quick-start |
+| 4 GUI, iOS, FLRig, N3FJP inbound | Entry, log, score, objectives, stations and export screens; FLRig connector with multi-radio config; the iOS app joins an event, logs, and shows the merged log and score; N3FJP inbound against the real program (its read-only form comes first, for the trial) |
+| 5 N3FJP outbound, TUI, relay | N3FJP outbound adds against the real program, and edits and deletes if the network protocol test in section 10 passes; minimal TUI; relay at ke8ygw.h2tech.dev; network helper on Linux and Windows |
+| 6 Hardening, packaging | Trial fixes, installers for three OSes (Windows signed, macOS notarized), the iOS app on TestFlight, 2-hour 10-node soak test, operator quick-start |
 
-**After v1** (no dates yet): N1MM+ two-way, Log4OM, HamRS, QRZ, Club Log, state QSO party definitions, ARRL Field Day (June), UBN-style checking, POTA/SOTA workflows. **v2:** web UI and the WASM plugin host. **v3:** mobile.
+**After v1** (no dates yet): N1MM+ two-way, Log4OM, HamRS, QRZ, Club Log, state QSO party definitions, ARRL Field Day (June), UBN-style checking, POTA/SOTA workflows. **v2:** web UI and the WASM plugin host. **v3:** Android.
 
-**Cut line.** If the schedule slips, drop in this order and stop as soon as it fits:
+**Cut line.** For the January trial, items 1 to 4 are already cut. If a later schedule slips, drop in this order and stop as soon as it fits:
 
 1. Public relay and the **Host a station network** helper (mDNS on an existing LAN still works)
 2. TUI features beyond entry, recent log and peers
@@ -96,6 +96,7 @@ Each station runs one **node**, and the node is the only thing that touches the 
 flowchart TB
     gui["Desktop GUI"] --> api
     tui["TUI"] --> api
+    ios["iOS app"] -- in-process --> api
     web["Web UI (v2)"] -.-> api
     subgraph station ["Node (one per station)"]
         api["Node API: JSON-RPC over a local WebSocket"] --> core["Core: validate, check roles, sign, append"]
@@ -131,9 +132,10 @@ Screens send requests and connectors send proposals to the core, which is the si
 | `ke8ygw-connector-n3fjp`, `ke8ygw-connector-flrig` | First-party connectors |
 | `ke8ygw-node` | Wires everything together and serves the Node API |
 | `ke8ygw-gui`, `ke8ygw-tui`, `ke8ygw-relay` | The user-facing binaries |
+| `ke8ygw-ios-ffi` | C interface that embeds a node in the iOS app (section 12) |
 | `ke8ygw-testkit` | Simulated network, fake N3FJP and FLRig servers, fixtures |
 
-**Conventions.** Tokio for async. `#![forbid(unsafe_code)]` everywhere except the OS-specific parts of `ke8ygw-netsetup`. Errors with `thiserror`, logging with `tracing`. Network input never panics: it returns an error and the peer is logged and kept at arm's length. Every crate is built and tested on Linux, Windows and macOS in CI.
+**Conventions.** Tokio for async. `#![forbid(unsafe_code)]` everywhere except the OS-specific parts of `ke8ygw-netsetup` and the C interface module of `ke8ygw-ios-ffi`. Errors with `thiserror`, logging with `tracing`. Network input never panics: it returns an error and the peer is logged and kept at arm's length. Every crate is built and tested on Linux, Windows and macOS in CI.
 
 ## 4. Event log, identity and HLC DAG
 
@@ -406,23 +408,60 @@ A connector is a first-party crate implementing the `Connector` trait. It runs i
 
 ### N3FJP (two-way, required for v1)
 
-Source: [N3FJP API 2.2](https://www.n3fjp.com/help/api.html). N3FJP is the TCP **server** (default port 1100, enabled under Settings > Application Program Interface); our node is the client. Messages are `<CMD>...</CMD>` XML-like text ending in CR+LF, several may arrive in one packet, and actions need at least 5 ms between them. N3FJP is Windows software; the connector only needs TCP reach to it, so config is `host`, `port`, and which N3FJP program is in use.
+The club runs N3FJP's **Winter Field Day Contest Log** with its PCs networked over TCP. Build and test against that program first, and confirm its class field matches the 2027 naming. N3FJP is Windows software; the connector only needs TCP reach to it.
 
-The club will run N3FJP's **Winter Field Day Contest Log**, so build and test against that program first, and confirm its class field matches the 2027 naming.
+N3FJP has two TCP interfaces:
 
-**N3FJP to us**
+| | API | Network protocol |
+| --- | --- | --- |
+| Port | 1100 | 1000 |
+| Purpose | Published interface for other programs | What N3FJP's own PCs use between themselves |
+| Status | Documented: [N3FJP API 2.2](https://www.n3fjp.com/help/api.html) | Not published; the wire format is in the [interconnect reference](https://claude.ai/artifact/Pg3fh4Apnv2bS9kyzezFwU), a private doc held by the project owner |
+| Add | Yes | Yes |
+| Edit and delete | No documented command | Yes, both ways |
+| Needs | The API turned on in N3FJP's settings | One N3FJP PC acting as the network server in TCP mode; file-share mode does not work |
+
+**Decision: the trial uses the API, read-only. Outbound uses the network protocol if it passes the test below.** The `--n3fjp-sql-writeback` idea is dropped. `SENDSQLSTAYOPEN` changes the live database directly, one bad statement can damage it, and N3FJP does not document whether its other networked PCs learn of the change.
+
+**One connection per N3FJP network.** Exactly one KE8YGW node connects to a club's N3FJP network, over one interface at a time. Two connected nodes, or both interfaces at once, would import every contact twice.
+
+**N3FJP to us, over the API**
+
+N3FJP is the server and our node is the client. Messages are `<CMD>...</CMD>` XML-like text ending in CR+LF, several may arrive in one packet, and actions need at least 5 ms between them.
 
 1. On connect: `PROGRAM`, `APIVER`, `QSOCOUNT`, then `LIST` with `INCLUDEALL` for an initial import of every record.
 2. On `ENTEREVENT`: the event carries only call, band, mode, date and time, so request `LIST INCLUDEALL` with value 1 to get the full newest record, then propose `qso.logged`.
-3. On `EDITDELETEEVENT`: the event has no detail. After a 500 ms debounce, re-list all records, diff against the mapping table, and propose `qso.edited` or `qso.tombstoned` (these propagate network-wide; the station's operator needs rights, otherwise they raise a flag for the checker).
-4. Every 60 s, compare `QSOCOUNT` with the mapping table and re-list on mismatch.
+3. On `EDITDELETEEVENT`: the event has no detail. After a 500 ms debounce, re-list all records and compare with the mapping table. A changed record proposes `qso.edited`. A record that is gone goes to the checker queue, never straight to `qso.tombstoned`.
+4. Every 60 s, compare `QSOCOUNT` with the mapping table and re-list on mismatch. This also catches contacts logged at other N3FJP PCs if the API does not announce them; check that at the rehearsal.
 
-**Us to N3FJP (decision: direct add, not simulated typing)**
+**A missing record is not a delete.** A re-list can be cut short, or N3FJP can be pointed at another log. Only a checker, or a `DELETE` message on the network protocol naming a record we know, may turn a missing record into a tombstone.
 
-- Remote QSOs are written with `ADDADIFRECORD` (API 2.0 and later; fall back to `ADDDIRECT` followed by `CHECKLOG` on older programs). Direct add does not disturb whatever the local operator is typing. The cost is that N3FJP skips its own callbook lookup and contest scoring for those records, so **our app is the authoritative scorer** and N3FJP's displayed score is informational.
-- The alternative (fill fields, `CONTESTEX`, `ENTER`) is not used because it types into the live entry form.
-- Edits and deletes of remote QSOs are not writable through a documented command. For v1 show a "N3FJP log differs" banner with the count; an experimental flag `--n3fjp-sql-writeback` may apply them with `SENDSQLSTAYOPEN` after copying the `.mdb` (path from `FILEPATH`) to a backup. Off by default.
-- Optional: forward our FLRig frequency and mode to N3FJP with `SENDRIGPOLL`.
+**Test before building outbound.** On a copy of a Winter Field Day log, with two N3FJP PCs networked over TCP and our client as a third:
+
+- [ ] `OPEN` returns the whole log, and `CHECK` answers without beeps or warnings on any PC
+- [ ] An add, an edit and a delete from us each show on both PCs and survive restarting N3FJP
+- [ ] The same three made in N3FJP reach us with the full record
+- [ ] Both PCs and our client log at the same moment, and no record number ends up on the wrong contact
+- [ ] A change arrives while an operator is typing, and the entry form is not disturbed
+- [ ] Class and section are stored in the 2027 form, and N3FJP's own dupe check and score include our contacts
+
+**Us to N3FJP, over the network protocol** (after the trial, if the test passes)
+
+- Frames are UTF-16LE text with no byte order mark, ending in the characters 3, 4, 7. A read can split a character or the ending, so buffer raw bytes.
+- Send one `OPEN` per connection. Send no `CHECK` until the server has answered, because a server in file-share mode passes it on and every PC beeps.
+- Record numbers are counted by each client and can drift. Use them only within one connection, never store them, and never use them as a contact's identity.
+- Before an edit or delete: get a `CHECK` whose count and last number match our table, and confirm the record's call, band, mode and time. On any mismatch, reload and change nothing.
+- Send one change at a time and wait for the server's echo. The echo is the confirmation; no echo means the change is still pending.
+- An edit sends the whole record: start from the record as N3FJP has it and change only our fields, so nothing the operator typed is lost.
+- Values are not escaped. Replace `<`, `>` and control characters before sending.
+- Send only `ADD`, `EDIT` and `DELETE`. Never send chat, clock or band-status messages.
+- The protocol has no password. Connect only to an address the admin entered, on the event LAN.
+
+**If the test fails:** add contacts with the API's `ADDADIFRECORD` (API 2.0 and later; fall back to `ADDDIRECT` followed by `CHECKLOG`), and show a "N3FJP log differs" banner with the count for edits and deletes. Direct adds skip N3FJP's callbook lookup and contest scoring.
+
+In both cases **our app is the authoritative scorer** once it is the official log. Typing into N3FJP's entry form (`CONTESTEX`, `ENTER`) is not used, because it disturbs the local operator. Forwarding our FLRig frequency with `SENDRIGPOLL` stays optional, after the trial.
+
+**Licensing.** The network protocol was worked out from [Field Day Commander Relay](https://github.com/ckoval7/fielddaycommander-relay), which is GPL-3.0; this project is MIT. Do not copy or translate its code, tests or captured traffic. Work from the format notes and from captures we make ourselves. `cargo deny` checks dependencies only and will not catch pasted code.
 
 **Field mapping**
 
@@ -432,14 +471,14 @@ The club will run N3FJP's **Winter Field Day Contest Log**, so build and test ag
 | `fldBand` (meters, such as `40`) | `band` |
 | `fldMode`, `fldModeContest` (`CW`, `PH`, `DIG`) | `mode`, `mode_group` |
 | `fldFrequency` (MHz) | `freq_hz` |
-| `fldDateStr` (`YYYY/MM/DD`) + `fldTimeOnStr` (`HH:MM`) | `ts_utc` (confirm N3FJP is set to UTC) |
+| `fldDateStr` (`YYYY/MM/DD`) + `fldTimeOnStr` (`HH:MM`) | `ts_utc` (confirm N3FJP is set to UTC; the network protocol sends `HH:MM:SS`) |
 | `fldClass` | `rcvd.class_num` + `rcvd.category` (the API notes say Winter Field Day uses the class field for the category) |
 | `fldSection` | `rcvd.section` |
 | `fldOperator`, `fldComputerName` | `operator`, station label |
 
-**Echo and identity.** Keep a node-local mapping table `n3fjp_key -> qso_id`. The key is the composite of date, time, call, band and mode unless the record list exposes a stable record id (check this first). Records we wrote into N3FJP are registered in the table before writing so they are never re-imported. If an N3FJP station already uses N3FJP's own networking, treat it as a leaf and do not run both syncs.
+**Echo and identity.** Keep a node-local mapping table `n3fjp_key -> qso_id`. The key is the composite of date, time to the minute, call, band and mode; N3FJP's record numbers are not stable. When an edit changes the key, move the entry rather than adding one. If two records share a key, leave both for the checker. Records we wrote into N3FJP are registered in the table before writing so they are never re-imported.
 
-**Testing.** Ship a fake N3FJP TCP server implementing only the commands above for contract tests, plus a manual checklist against the real program (initial import, live entry, edit, delete, remote add, reconnect).
+**Testing.** Ship a fake N3FJP API server implementing only the commands above for contract tests, and a fake network-protocol server when outbound is built, plus a manual checklist against the real program (initial import, live entry, edit, delete, remote add, reconnect). A contract test asserts that a trial connector never sends a command that writes.
 
 ### FLRig (required for v1)
 
@@ -456,7 +495,7 @@ FLRig exposes XML-RPC over HTTP, default `127.0.0.1:12345` ([FLRig XML-RPC comma
 
 ### After v1
 
-N1MM+ (two-way, live), Log4OM, HamRS, QRZ and Club Log, using the same trait. ADIF import and export ships in v1 as the universal file fallback for every logger.
+N1MM+ (two-way, live), Log4OM, HamRS, QRZ and Club Log, using the same trait. The [interconnect reference](https://claude.ai/artifact/Pg3fh4Apnv2bS9kyzezFwU) covers ten loggers, including ports, formats and what is untested; it documents no command for adding contacts to N1MM+, so check that two-way is possible before promising it. ADIF import and export ships in v1 as the universal file fallback for every logger.
 
 ## 11. Storage: JSONL logs and the SurrealDB projection
 
@@ -489,9 +528,9 @@ The JSONL logs on disk are the only authoritative data. Embedded SurrealDB holds
 
 The projector pushes change notifications to the node API; the UIs do not poll the database. Dupe lookup, rate and matrix queries are SurrealQL.
 
-## 12. User interfaces: desktop GUI and TUI
+## 12. User interfaces: desktop GUI, TUI and iOS
 
-Both UIs are thin clients of the node. The node exposes JSON-RPC 2.0 over a WebSocket on `127.0.0.1` (random port, token in a node-local file); the GUI, the TUI and the v2 web UI use the same API. The v2 web UI binds the same API to the LAN behind login.
+All UIs are thin clients of the node. The node exposes JSON-RPC 2.0 over a WebSocket on `127.0.0.1` (random port, token in a node-local file); the GUI, the TUI and the v2 web UI use the same API. The v2 web UI binds the same API to the LAN behind login.
 
 **Binaries**
 
@@ -501,6 +540,14 @@ Both UIs are thin clients of the node. The node exposes JSON-RPC 2.0 over a WebS
 | `ke8ygw-tui` | Terminal UI (ratatui). Can embed a node or attach to a headless one |
 | `ke8ygw-node` | Headless node for Raspberry Pi and servers |
 | `ke8ygw-relay` | Optional relay |
+
+**iOS app (v1).** A native SwiftUI app for iPhone and iPad in `ios/`. The phone is a full station: it embeds a node through `ke8ygw-ios-ffi` and calls the same JSON-RPC methods as the other UIs, in process instead of over a WebSocket. Swift holds screens and Apple services only; logging, dupes, scoring, roles and sync stay in Rust.
+
+- Screens: join an event, entry, log, score and objectives, stations. Event setup, exports and connectors stay on the desktop in v1, so the phone runs no N3FJP or FLRig connector.
+- iOS suspends apps in the background. A suspended phone counts as out of contact, and catches up when it is opened. It must never be the only copy of a contact for long: show the count not yet held by another station.
+- Discovery needs the local network permission, and direct multicast needs an Apple entitlement. Prefer Apple's Bonjour API behind the `ke8ygw-sync` discovery trait, and keep QR join as the fallback.
+- The projection may use SurrealDB's in-memory mode on the phone. Measure app size and memory before choosing.
+- Nothing from the v0.5.1 app carries over except the bundle id, team and icon. Its POTA, SOTA, net control, map and hosted-account screens are outside v1.
 
 **GUI screens (v1)**
 
@@ -522,7 +569,7 @@ v1 ships no dynamic plugins. It does ship the boundary they will use, so v2 can 
 
 - **v1.** First-party crates implement three traits: `Connector` (section 10), `Exporter`, and the contest-definition loader (section 8, data-driven). All writes are **proposals**: a connector or any other producer submits a proposal, the core validates it against rules and roles, then signs and appends it. Nothing outside the core writes the log. AI features, if ever added, may only propose and may not append.
 - **v2.** A WASM host (wasmtime, component model, WIT interfaces) for third-party connectors and contest engines. Capabilities such as network, serial and filesystem are granted per plugin by the host.
-- **Why WASM rather than in-process libraries or child processes.** Rust has no stable ABI and a plugin crash would take the logger down mid-event; child processes cannot be spawned on iOS, which the v3 mobile plan needs. WASM is sandboxed, runs on every OS, and works on iOS in interpreter mode.
+- **Why WASM rather than in-process libraries or child processes.** Rust has no stable ABI and a plugin crash would take the logger down mid-event; child processes cannot be spawned on iOS, where the app must also run. WASM is sandboxed, runs on every OS, and works on iOS in interpreter mode.
 - Keep the proposal types in a small `proposal` crate with no runtime dependencies so they can be described in WIT later.
 
 ## 14. Testing, risks and open items
@@ -538,16 +585,18 @@ v1 ships no dynamic plugins. It does ship the boundary they will use, so v2 can 
 - Soak test: 10 nodes, 20 QSOs per minute in total, 2 hours, no divergence.
 - Hardware checks (manual): three real machines on a real access point with mDNS; the hotspot helper on Linux and Windows; real N3FJP and real FLRig with a rig.
 - Club hardware at WFD 2027 is Windows laptops, Linux laptops and Raspberry Pis, with no Macs. Those get hands-on testing first, and CI adds an aarch64 Linux build for the Pi; macOS stays first-class in CI.
-- **Dress rehearsal** with the club on Sat Jan 9, then feature freeze.
+- **Dress rehearsal** with the club on Sat Jan 9, side by side with N3FJP, then feature freeze.
 
 **Risks**
 
 | Risk | Mitigation |
 | --- | --- |
-| 12 weeks is tight | Cut line in section 2; build the end-to-end path (log, sync, score, export) first |
+| Milestones 1 to 3 had not started by Dec 23 | WFD 2027 is a side-by-side trial; build log, score, export and N3FJP inbound first |
+| The N3FJP network protocol is unofficial and could change | Test on a copied log first; the API path stays as the fallback |
+| iOS background suspension and local network limits | The phone is never the only holder of a contact for long; QR join; test on real devices |
 | mDNS blocked by access-point client isolation | Manual `host:port`, QR and URL join; document a dedicated access point |
 | Hotspot and ad-hoc behavior differs per OS | Per-OS trait, Linux and Windows only in v1, clear manual instructions elsewhere; verify each OS claim by hand |
-| N3FJP behavior not fully documented (record identity, direct-add semantics, local dupe checks on added records, time zone) | Test against the real program in week 1 of the connector work; keep ADIF file import and export as the fallback |
+| N3FJP behavior not fully documented (whether the API announces contacts from other PCs, local dupe checks on added records, time zone) | Test against the real program before the rehearsal; keep ADIF file import and export as the fallback |
 | WFD rule details (maximum OM, Cabrillo frequency notes, typos in the PDF samples) | Re-read the 2027 PDF during the engine milestone and confirm with WFDA's helpdesk if unclear |
 | Windows firewall prompts for mDNS and TCP | Installer adds rules after consent; first-run checklist in the UI |
 | Embedded SurrealDB size and stability | The projection is disposable; in-memory mode is the fallback |
@@ -561,5 +610,11 @@ v1 ships no dynamic plugins. It does ship the boundary they will use, so v2 can 
 - Dupes in exports: preflight asks on every export.
 - N3FJP program: Winter Field Day Contest Log.
 - Section list: the official ARRL and RAC lists, cross-checked against WFDA's submission form.
+
+**Decided Dec 23, 2026**
+
+- WFD 2027 is a side-by-side trial, with N3FJP as the official log.
+- The club networks N3FJP over TCP, so the network protocol is available for outbound.
+- The iOS app is part of v1. Android moves to v3.
 
 The review's other decisions are written into their sections: the archive tag, code porting, the spec's master copy, join links, operator login, N3FJP timing, installer signing, club hardware, the new rule warnings and the backup admin.
