@@ -9,6 +9,9 @@
   workspace from [the design spec](docs/V1_DESIGN_SPEC.md): a peer-to-peer,
   offline-first logger for Winter Field Day 2027. The old code is on the
   `archive/v0` branch. Nothing from v0 is compatible with v1.
+- Plan: Winter Field Day 2027 is a side-by-side trial with N3FJP as the official
+  log. The iOS app is part of v1. N3FJP outbound will use N3FJP's network
+  protocol if it passes a test on a copied log; SQL write-back was dropped.
 - Milestone 0: 18-crate Rust workspace at version `1.0.0-alpha.0`, with the
   `ke8ygw`, `ke8ygw-node`, `ke8ygw-tui` and `ke8ygw-relay` binaries answering
   `--version` and `--help`.
