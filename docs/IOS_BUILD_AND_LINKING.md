@@ -83,12 +83,10 @@ action already performs the build.
 ## Xcode Integration
 
 The `KE8YGWLogger` target has a pre-link build phase named
-`Build HamIOSFFI Rust Library`. For Debug simulator builds, it runs:
-
-```bash
-IOS_RUST_TARGETS="${IOS_RUST_TARGETS:-aarch64-apple-ios-sim}" \
-bash "$SRCROOT/../../scripts/ios/build-rust.sh"
-```
+`Build HamIOSFFI Rust Library`. For Debug simulator builds, it runs
+`scripts/ios/build-rust.sh` for the architectures Xcode is building (`ARCHS`):
+`arm64` maps to `aarch64-apple-ios-sim` and `x86_64`, used on Intel Macs, maps
+to `x86_64-apple-ios`. Set `IOS_RUST_TARGETS` to override that choice.
 
 For other configurations and platforms, it runs:
 
@@ -112,6 +110,11 @@ path before the link step. The production script still assembles
 `artifacts/HamIOSFFI.xcframework/` for packaging and architecture inspection,
 but the `.xcframework` directory is not declared as an Xcode build phase
 output.
+
+The phase runs on every build ("Based on dependency analysis" is off). Xcode
+cannot track every Rust source the library depends on, so letting it decide
+could link a stale library after a `ham-core` change. Cargo does its own
+change detection, so an unchanged Rust tree is not recompiled.
 
 Set `SKIP_RUST_XCFRAMEWORK_BUILD=1` when the generated static library has
 already been staged for Xcode and you are intentionally testing Xcode without
@@ -152,7 +155,8 @@ xcodebuild \
   test
 ```
 
-Generic device build without signing:
+Generic device build without signing (CI runs this with
+`-configuration Release` in the `iPhone Release build (unsigned)` job):
 
 ```bash
 xcodebuild \

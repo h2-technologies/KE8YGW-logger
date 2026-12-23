@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Fixed
+
+- Debug simulator builds in Xcode now build the Rust library for the
+  architecture Xcode is building instead of always Apple Silicon, so they link
+  on Intel Macs.
+- The Xcode Rust build phase now runs on every build. It previously watched only
+  `ham-ios-ffi` sources, so a `ham-core` change could link a stale library.
+
+### Added
+
+- `ios.yml` builds an unsigned iPhone Release target alongside the simulator
+  tests, covering the device link and the in-Xcode Rust build phase.
+
 ### Changed
 
 - **Breaking (self-hosted API):** the self-hosted sync routes moved under an
