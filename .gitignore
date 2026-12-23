@@ -1,6 +1,8 @@
 /target/
 /dist/
 /artifacts/
+xcuserdata/
+*.xcuserstate
 *.pdb
 .env
 .env.*

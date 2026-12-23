@@ -1,0 +1,91 @@
+name: iOS
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - main
+    paths: &paths
+      - .github/workflows/ios.yml
+      - Cargo.lock
+      - Cargo.toml
+      - rust-toolchain.toml
+      - crates/**
+      - ios/**
+      - scripts/ios/**
+  push:
+    branches:
+      - dev
+      - main
+    paths: *paths
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ios-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  # Superseded pull request runs are safe to cancel. Branch pushes are not.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_INCREMENTAL: "0"
+  PROJECT: ios/KE8YGWLogger/KE8YGWLogger.xcodeproj
+
+jobs:
+  simulator:
+    name: Simulator tests
+    runs-on: macos-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # v1
+        with:
+          toolchain: 1.96.0
+
+      - name: Test
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          # The newest iPhone simulator on the runner, whatever Xcode ships.
+          device="$(xcrun simctl list devices available --json |
+            jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))] | last | .udid')"
+          xcodebuild test \
+            -project "$PROJECT" \
+            -scheme KE8YGWLogger \
+            -destination "platform=iOS Simulator,id=$device" \
+            CODE_SIGNING_ALLOWED=NO
+
+  # The simulator tests build Debug only. This proves Release compiles and the
+  # device library links. It does not sign, so archiving stays a manual check.
+  device:
+    name: iPhone Release build (unsigned)
+    runs-on: macos-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # v1
+        with:
+          toolchain: 1.96.0
+
+      - name: Build
+        run: |
+          xcodebuild build \
+            -project "$PROJECT" \
+            -scheme KE8YGWLogger \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            CODE_SIGNING_ALLOWED=NO

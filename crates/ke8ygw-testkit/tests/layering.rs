@@ -83,6 +83,10 @@ const ALLOWED: &[(&str, &[&str])] = &[
         &["ke8ygw-types", "ke8ygw-proposal", "ke8ygw-node"],
     ),
     (
+        "ke8ygw-ios-ffi",
+        &["ke8ygw-types", "ke8ygw-proposal", "ke8ygw-node"],
+    ),
+    (
         "ke8ygw-relay",
         &[
             "ke8ygw-types",
@@ -108,8 +112,9 @@ const ALLOWED: &[(&str, &[&str])] = &[
     ),
 ];
 
-/// The one crate allowed `unsafe`, in its OS-specific modules only.
-const UNSAFE_ALLOWED: &str = "ke8ygw-netsetup";
+/// The crates allowed `unsafe`: netsetup in its OS-specific modules, and the
+/// iOS crate in its C interface module.
+const UNSAFE_ALLOWED: &[&str] = &["ke8ygw-netsetup", "ke8ygw-ios-ffi"];
 
 fn workspace_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -213,9 +218,9 @@ fn crates_depend_only_on_allowed_workspace_crates() {
 }
 
 #[test]
-fn only_netsetup_may_use_unsafe() {
+fn only_opted_in_crates_may_use_unsafe() {
     for (name, manifest) in manifests() {
-        if name == UNSAFE_ALLOWED {
+        if UNSAFE_ALLOWED.contains(&name.as_str()) {
             assert!(
                 manifest.contains("unsafe_code = \"deny\""),
                 "{name} must deny unsafe_code so only opted-in modules can use it"

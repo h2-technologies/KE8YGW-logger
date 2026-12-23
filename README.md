@@ -4,7 +4,8 @@ A peer-to-peer, offline-first amateur radio logger. Two to ten stations at one
 Winter Field Day site log into one merged, scored, exportable log, with no
 Internet needed. Single-operator use works as a one-node event.
 
-v1 targets **Winter Field Day, Jan 23-24, 2027**.
+At **Winter Field Day, Jan 23-24, 2027** it runs beside N3FJP as a trial, and
+N3FJP keeps the official log.
 
 ## Status
 
@@ -22,8 +23,9 @@ preserved on the `archive/v0` branch.
 - Dupe checks across all stations, including while the network is split.
 - Live WFD 2027 score and objective tracking.
 - Cabrillo and ADIF exports that winterfieldday.org accepts.
-- Two-way sync with N3FJP's Winter Field Day Contest Log, and rig control
-  through FLRig.
+- Two-way sync with N3FJP's Winter Field Day Contest Log (read-only at the
+  January trial), and rig control through FLRig.
+- A native iPhone and iPad app that joins as a station.
 - No acknowledged QSO is ever lost to a crash or power cut.
 
 ## Building
@@ -38,6 +40,10 @@ cargo test --workspace
 Binaries: `ke8ygw` (desktop GUI and CLI), `ke8ygw-tui`, `ke8ygw-node`
 (headless, for Raspberry Pi) and `ke8ygw-relay` (optional relay). At
 Milestone 0 they only answer `--version` and `--help`.
+
+The iPhone and iPad app is in `ios/KE8YGWLogger`. Open `KE8YGWLogger.xcodeproj`
+in Xcode 16 or newer, with Rust installed; the project builds the Rust core
+itself. It cannot log yet either.
 
 ## Documentation
 

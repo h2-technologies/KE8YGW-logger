@@ -28,12 +28,13 @@ Rules:
 
 KE8YGW Logger v1 is a peer-to-peer, offline-first logger that lets 2 to 10
 stations at one Winter Field Day site log into one merged, scored, exportable
-log. It must be on the air for **Winter Field Day, Jan 23-24, 2027**.
+log. **Winter Field Day, Jan 23-24, 2027** is a side-by-side trial: N3FJP keeps
+the official log, and ours reads from it and must never write to it.
 Single-operator use works as a one-node event.
 
 v1 scope: signed event log, sync, the WFD 2027 engine, Cabrillo/ADIF export,
 N3FJP (Winter Field Day Contest Log) and FLRig connectors, a desktop GUI
-(Tauri 2 + Yew) and a minimal TUI. Non-goals for v1 are listed in section 1 of
+(Tauri 2 + Yew), a minimal TUI and a native iOS app. Non-goals for v1 are listed in section 1 of
 the spec. Milestones and their status are in `PROJECT_STATE.md`.
 
 ## 3. Repository map
@@ -46,7 +47,7 @@ the spec. Milestones and their status are in `PROJECT_STATE.md`.
 | `crates/ke8ygw-eventlog` | Per-station JSONL chains: append + fsync, verify, repair, DAG heads |
 | `crates/ke8ygw-merge` | Merge, tombstones, conflicts, role checks |
 | `crates/ke8ygw-sync` | mDNS, TLS transport, gossip, join flow, relay client |
-| `crates/ke8ygw-netsetup` | Per-OS hotspot/ad-hoc helper; the only crate that may use `unsafe` |
+| `crates/ke8ygw-netsetup` | Per-OS hotspot/ad-hoc helper; may use `unsafe` in its OS-specific modules |
 | `crates/ke8ygw-projector` | Replays events into embedded SurrealDB (disposable projection) |
 | `crates/ke8ygw-contest` | Definition loader, rule kinds, WFD 2027 engine, section list |
 | `crates/ke8ygw-export` | Cabrillo, ADIF, submission summary, preflight |
@@ -56,6 +57,9 @@ the spec. Milestones and their status are in `PROJECT_STATE.md`.
 | `crates/ke8ygw-gui` | `ke8ygw` binary: desktop GUI and CLI subcommands |
 | `crates/ke8ygw-tui` | `ke8ygw-tui` binary |
 | `crates/ke8ygw-relay` | `ke8ygw-relay` binary |
+| `crates/ke8ygw-ios-ffi` | C interface that embeds a node in the iOS app; may use `unsafe` in `src/abi.rs` |
+| `ios/KE8YGWLogger` | Native iPhone and iPad app (SwiftUI). Screens and Apple services only; no logging rules |
+| `scripts/ios` | Builds the Rust core for Xcode |
 | `crates/ke8ygw-testkit` | Simulated network, fake N3FJP/FLRig servers, fixtures, layering test |
 | `docs/V1_DESIGN_SPEC.md` | Master design spec |
 | `docs/BRANCHING_AND_RELEASE_CHANNELS.md` | Branch and release channel policy |
@@ -90,8 +94,11 @@ does not allow. Adding an edge is an architecture change.
   plus named Rust rule kinds. Do not hard-code a year's rules in code paths.
 - **Network input never panics.** Return an error and keep the peer at arm's
   length.
-- **No `unsafe`** outside the OS-specific modules of `ke8ygw-netsetup`.
+- **No `unsafe`** outside the OS-specific modules of `ke8ygw-netsetup` and the C
+  interface module of `ke8ygw-ios-ffi`.
   Workspace lints enforce this.
+- **Missing is not deleted.** A record absent from another logger's list goes to
+  the checker. It never becomes a tombstone by itself.
 - **Offline first.** Everything works on a LAN with no Internet. The relay is
   optional and carries the same signed events.
 - **Serialized formats are compatibility surface.** Renaming an event type,
@@ -106,6 +113,8 @@ does not allow. Adding an edge is an architecture change.
 - Ordinary tests never need the network, real radios or real N3FJP. Use the
   fakes in `ke8ygw-testkit`; hardware checks are manual and listed in the spec.
 - No secrets, keys, PINs or real club logs in the repository, tests or fixtures.
+- This project is MIT. Do not copy or translate code, tests or captured traffic
+  from GPL projects such as Field Day Commander Relay.
 
 ## 6. Validation
 
@@ -118,6 +127,9 @@ cargo test --locked --workspace
 cargo check --locked --workspace --all-targets --target aarch64-unknown-linux-gnu
 git diff --check
 ```
+
+The iOS app builds only on a Mac: `just ios-test`. Elsewhere, rely on the
+`iOS` workflow and say so.
 
 Never claim a command passed unless you ran it. If a command cannot run, say
 which one, why, and what remains unverified.

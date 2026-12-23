@@ -41,5 +41,9 @@ crates/ke8ygw-relay/ @ahadley1124
 crates/ke8ygw-contest/ @ahadley1124
 crates/ke8ygw-export/ @ahadley1124
 
+# The iOS app and its C interface.
+crates/ke8ygw-ios-ffi/ @ahadley1124
+ios/ @ahadley1124
+
 # The architecture boundary test.
 crates/ke8ygw-testkit/tests/layering.rs @ahadley1124

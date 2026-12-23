@@ -18,6 +18,7 @@ members = [
     "crates/ke8ygw-gui",
     "crates/ke8ygw-tui",
     "crates/ke8ygw-relay",
+    "crates/ke8ygw-ios-ffi",
     "crates/ke8ygw-testkit",
 ]
 
