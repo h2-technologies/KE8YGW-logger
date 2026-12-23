@@ -194,6 +194,20 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build
 
+      # TEMPORARY: one-off proof of the Intel simulator path; removed before review.
+      - name: Build Intel simulator target
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project "ios/KE8YGWLogger/KE8YGWLogger.xcodeproj" \
+            -scheme "KE8YGWLogger" \
+            -configuration Debug \
+            -destination "generic/platform=iOS Simulator" \
+            ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+          lipo -archs artifacts/ios/link/Debug-iphonesimulator/libham_ios_ffi.a
+
       - name: Upload Xcode result bundle
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
