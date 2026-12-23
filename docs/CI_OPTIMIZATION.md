@@ -23,8 +23,9 @@ all expensive paths.
   builds an image and shares nothing with the formatting, documentation and
   governance checks, so gating it on them only delayed the workflow's longest
   job.
-- `.github/workflows/ios.yml` carries its own classifier. The macOS job runs
-  only for changes to the iOS app, its build scripts, `ham-ios-ffi`,
+- `.github/workflows/ios.yml` carries its own classifier. Its two macOS jobs,
+  the Debug simulator tests and the unsigned iPhone Release build, run in
+  parallel and only for changes to the iOS app, its build scripts, `ham-ios-ffi`,
   `ham-core`, or workspace-wide inputs. macOS minutes bill at ten times the
   Linux rate, so an ungated macOS job was the most expensive thing in the
   repository to leave running on documentation-only pull requests. An

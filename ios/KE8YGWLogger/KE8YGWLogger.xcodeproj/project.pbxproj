@@ -293,6 +293,7 @@
 /* Begin PBXShellScriptBuildPhase section */
 		300000000000000000000201 /* Build HamIOSFFI Rust Library */ = {
 			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
 			files = (
 			);
@@ -318,7 +319,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -euo pipefail\nif [ \"${SKIP_RUST_XCFRAMEWORK_BUILD:-}\" = \"1\" ]; then\n  echo \"Skipping Rust XCFramework build because SKIP_RUST_XCFRAMEWORK_BUILD=1\"\n  exit 0\nfi\nif [ \"${CONFIGURATION:-}\" = \"Debug\" ] && [ \"${EFFECTIVE_PLATFORM_NAME:-}\" = \"-iphonesimulator\" ]; then\n  echo \"Building simulator-only Rust FFI for Debug iOS simulator\"\n  IOS_RUST_TARGETS=\"${IOS_RUST_TARGETS:-aarch64-apple-ios-sim}\" bash \"$SRCROOT/../../scripts/ios/build-rust.sh\"\nelse\n  bash \"$SRCROOT/../../scripts/ios/build-xcframework.sh\"\nfi\n";
+			shellScript = "set -euo pipefail\nif [ \"${SKIP_RUST_XCFRAMEWORK_BUILD:-}\" = \"1\" ]; then\n  echo \"Skipping Rust XCFramework build because SKIP_RUST_XCFRAMEWORK_BUILD=1\"\n  exit 0\nfi\nif [ \"${CONFIGURATION:-}\" = \"Debug\" ] && [ \"${EFFECTIVE_PLATFORM_NAME:-}\" = \"-iphonesimulator\" ]; then\n  if [ -z \"${IOS_RUST_TARGETS:-}\" ]; then\n    for arch in ${ARCHS:-$(uname -m)}; do\n      case \"$arch\" in\n        arm64) target=aarch64-apple-ios-sim ;;\n        x86_64) target=x86_64-apple-ios ;;\n        *) echo \"error: unsupported iOS simulator architecture '$arch'.\" >&2; exit 1 ;;\n      esac\n      IOS_RUST_TARGETS=\"${IOS_RUST_TARGETS:+$IOS_RUST_TARGETS }$target\"\n    done\n  fi\n  export IOS_RUST_TARGETS\n  echo \"Building simulator-only Rust FFI for Debug iOS simulator: $IOS_RUST_TARGETS\"\n  bash \"$SRCROOT/../../scripts/ios/build-rust.sh\"\nelse\n  bash \"$SRCROOT/../../scripts/ios/build-xcframework.sh\"\nfi\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

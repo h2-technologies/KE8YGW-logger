@@ -155,6 +155,53 @@ jobs:
           path: build/ios-tests.xcresult
           if-no-files-found: ignore
 
+  # The simulator job builds Debug with the Rust build phase skipped, so nothing
+  # there proves that Release compiles, that the device slice links, or that the
+  # build phase works from inside Xcode. This job covers all three. It does not
+  # sign, so provisioning and entitlements remain a manual archive check.
+  ios-device-release:
+    name: iPhone Release build (unsigned)
+    runs-on: macos-latest
+    needs: changes
+    if: needs.changes.outputs.ios == 'true'
+    timeout-minutes: 45
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # v1
+        with:
+          toolchain: 1.96.0
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
+
+      - name: Build unsigned iPhone Release target
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          mkdir -p build
+          xcodebuild \
+            -project "ios/KE8YGWLogger/KE8YGWLogger.xcodeproj" \
+            -scheme "KE8YGWLogger" \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -resultBundlePath "build/ios-device-release.xcresult" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Upload Xcode result bundle
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ios-device-release-xcresult
+          path: build/ios-device-release.xcresult
+          if-no-files-found: ignore
+
   ios-result:
     name: iOS result
     if: always()
@@ -162,6 +209,7 @@ jobs:
     needs:
       - changes
       - ios
+      - ios-device-release
     permissions:
       contents: read
     steps:
@@ -170,9 +218,10 @@ jobs:
         env:
           CHANGES_RESULT: ${{ needs.changes.result }}
           IOS_RESULT: ${{ needs.ios.result }}
+          DEVICE_RESULT: ${{ needs.ios-device-release.result }}
         run: |
           set -euo pipefail
-          # Change detection decides whether the simulator job runs at all, so
+          # Change detection decides whether the macOS jobs run at all, so
           # it is the one job that must actually succeed. A skipped job reports
           # as success to branch protection, so without this a failed checkout
           # or diff in the classifier would skip iOS validation and still look
@@ -185,10 +234,12 @@ jobs:
             exit 1
           fi
 
-          case "$IOS_RESULT" in
-            success|skipped) ;;
-            *)
-              echo "iOS validation did not pass: $IOS_RESULT" >&2
-              exit 1
-              ;;
-          esac
+          for result in "$IOS_RESULT" "$DEVICE_RESULT"; do
+            case "$result" in
+              success|skipped) ;;
+              *)
+                echo "iOS validation did not pass: simulator=$IOS_RESULT device=$DEVICE_RESULT" >&2
+                exit 1
+                ;;
+            esac
+          done

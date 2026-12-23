@@ -396,8 +396,8 @@ CI coverage:
   governance/license checks, JavaScript syntax, Windows/macOS platform checks,
   server container build/smoke, and internal/beta channel manifests. The Tauri
   desktop crate is a workspace member, so the workspace Clippy run covers it.
-- `.github/workflows/ios.yml` runs Rust FFI and iOS simulator validation on
-  macOS, for changes that reach the iOS app, its build scripts, the FFI crate
+- `.github/workflows/ios.yml` runs Rust FFI and iOS simulator validation plus
+  an unsigned iPhone Release build on macOS, for changes that reach the iOS app, its build scripts, the FFI crate
   or `ham-core`.
 - `.github/workflows/branch-promotion-policy.yml` enforces the branch/channel
   promotion policy in `docs/BRANCHING_AND_RELEASE_CHANNELS.md`.
