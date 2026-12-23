@@ -1,0 +1,344 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+		100000000000000000000301 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 100000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 100000000000000000000400;
+			remoteInfo = KE8YGWLogger;
+		};
+		100000000000000000000302 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 100000000000000000000400 /* KE8YGWLogger */;
+			targetProxy = 100000000000000000000301 /* PBXContainerItemProxy */;
+		};
+		100000000000000000000201 /* KE8YGW Logger.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "KE8YGW Logger.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		100000000000000000000202 /* KE8YGWLoggerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KE8YGWLoggerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		100000000000000000000110 /* KE8YGWLogger */ = {isa = PBXFileSystemSynchronizedRootGroup; path = KE8YGWLogger; sourceTree = "<group>"; };
+		100000000000000000000111 /* KE8YGWLoggerTests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = KE8YGWLoggerTests; sourceTree = "<group>"; };
+		100000000000000000000100 = {
+			isa = PBXGroup;
+			children = (
+				100000000000000000000110 /* KE8YGWLogger */,
+				100000000000000000000111 /* KE8YGWLoggerTests */,
+				100000000000000000000120 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		100000000000000000000120 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				100000000000000000000201 /* KE8YGW Logger.app */,
+				100000000000000000000202 /* KE8YGWLoggerTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		100000000000000000000400 /* KE8YGWLogger */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 100000000000000000000700;
+			buildPhases = (
+				100000000000000000000504,
+				100000000000000000000501,
+				100000000000000000000502,
+				100000000000000000000503,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				100000000000000000000110,
+			);
+			name = KE8YGWLogger;
+			productName = KE8YGWLogger;
+			productReference = 100000000000000000000201 /* KE8YGW Logger.app */;
+			productType = "com.apple.product-type.application";
+		};
+		100000000000000000000410 /* KE8YGWLoggerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 100000000000000000000710;
+			buildPhases = (
+				100000000000000000000511,
+				100000000000000000000512,
+				100000000000000000000513,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				100000000000000000000302,
+			);
+			fileSystemSynchronizedGroups = (
+				100000000000000000000111,
+			);
+			name = KE8YGWLoggerTests;
+			productName = KE8YGWLoggerTests;
+			productReference = 100000000000000000000202 /* KE8YGWLoggerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		100000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2650;
+				TargetAttributes = {
+					100000000000000000000410 = {
+						TestTargetID = 100000000000000000000400;
+					};
+				};
+			};
+			buildConfigurationList = 100000000000000000000690;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 100000000000000000000100;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 100000000000000000000120 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				100000000000000000000400 /* KE8YGWLogger */,
+				100000000000000000000410 /* KE8YGWLoggerTests */,
+			);
+		};
+		100000000000000000000504 /* Build Rust core */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Build Rust core";
+			outputPaths = (
+				"$(SRCROOT)/../../artifacts/ios/$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)/libke8ygw_ios_ffi.a",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "exec \"$SRCROOT/../../scripts/ios/build-rust.sh\"\n";
+		};
+		100000000000000000000501 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		100000000000000000000502 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		100000000000000000000503 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		100000000000000000000511 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		100000000000000000000512 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		100000000000000000000513 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		100000000000000000000600 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		100000000000000000000601 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		100000000000000000000610 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 4;
+				DEVELOPMENT_TEAM = R4B2HA4TUA;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "KE8YGW Logger";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/../../artifacts/ios/$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)",
+				);
+				MARKETING_VERSION = 1.0.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lke8ygw_ios_ffi",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.h2technologiesllc.ke8ygw-logger";
+				PRODUCT_MODULE_NAME = KE8YGWLogger;
+				PRODUCT_NAME = "KE8YGW Logger";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/../../crates/ke8ygw-ios-ffi/include";
+			};
+			name = Debug;
+		};
+		100000000000000000000611 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 4;
+				DEVELOPMENT_TEAM = R4B2HA4TUA;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "KE8YGW Logger";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/../../artifacts/ios/$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)",
+				);
+				MARKETING_VERSION = 1.0.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lke8ygw_ios_ffi",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.h2technologiesllc.ke8ygw-logger";
+				PRODUCT_MODULE_NAME = KE8YGWLogger;
+				PRODUCT_NAME = "KE8YGW Logger";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/../../crates/ke8ygw-ios-ffi/include";
+			};
+			name = Release;
+		};
+		100000000000000000000620 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 4;
+				DEVELOPMENT_TEAM = R4B2HA4TUA;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.h2technologiesllc.ke8ygw-logger.tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/../../crates/ke8ygw-ios-ffi/include";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/KE8YGW Logger.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/KE8YGW Logger";
+			};
+			name = Debug;
+		};
+		100000000000000000000621 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 4;
+				DEVELOPMENT_TEAM = R4B2HA4TUA;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.h2technologiesllc.ke8ygw-logger.tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/../../crates/ke8ygw-ios-ffi/include";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/KE8YGW Logger.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/KE8YGW Logger";
+			};
+			name = Release;
+		};
+		100000000000000000000690 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				100000000000000000000600 /* Debug */,
+				100000000000000000000601 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		100000000000000000000700 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				100000000000000000000610 /* Debug */,
+				100000000000000000000611 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		100000000000000000000710 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				100000000000000000000620 /* Debug */,
+				100000000000000000000621 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+	};
+	rootObject = 100000000000000000000001 /* Project object */;
+}

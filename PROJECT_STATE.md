@@ -27,12 +27,15 @@ on March 1, 2027.
 
 ## What exists
 
-- The 18-crate workspace from section 3 of the spec. Library crates hold only
+- The 19-crate workspace from section 3 of the spec. Library crates hold only
   their responsibility docs.
 - Binaries `ke8ygw`, `ke8ygw-node`, `ke8ygw-tui` and `ke8ygw-relay` answer
   `--version` and `--help`, with tests that run each binary.
 - `crates/ke8ygw-testkit/tests/layering.rs` enforces the allowed edges between
-  crates and that only `ke8ygw-netsetup` may use `unsafe`.
+  crates and that only `ke8ygw-netsetup` and `ke8ygw-ios-ffi` may use `unsafe`.
+- The iOS app in `ios/KE8YGWLogger` is at Milestone 0 with everything else: it
+  embeds the Rust core and shows its version. It cannot log yet. The v0.5.1 app
+  and its open fixes stay on `archive/v0` and pull request #158.
 - CI runs format, Clippy and tests on Linux, Windows and macOS, plus an
   aarch64 Linux check for the Raspberry Pi. Security scanning (cargo-audit,
   cargo-deny, Semgrep, actionlint) and Scorecard carry over from v0.
@@ -48,6 +51,8 @@ on March 1, 2027.
   certificate before Milestone 5. `.dev` domains are HTTPS-only.
 - Start Windows code-signing identity verification (Azure Artifact Signing or
   an OV certificate) in November so it is ready for Milestone 6.
+- Before Milestone 3, confirm whether the Apple team holds the multicast
+  networking entitlement the v0 app declared. Bonjour discovery does not need it.
 - Build `sections.toml` from the official ARRL and RAC lists and cross-check it
   against the LOCATION choices on WFDA's submission form (Milestone 2).
 - Confirm the N3FJP Winter Field Day Contest Log class field follows the 2027

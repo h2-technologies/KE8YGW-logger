@@ -41,6 +41,10 @@ Binaries: `ke8ygw` (desktop GUI and CLI), `ke8ygw-tui`, `ke8ygw-node`
 (headless, for Raspberry Pi) and `ke8ygw-relay` (optional relay). At
 Milestone 0 they only answer `--version` and `--help`.
 
+The iPhone and iPad app is in `ios/KE8YGWLogger`. Open `KE8YGWLogger.xcodeproj`
+in Xcode 16 or newer, with Rust installed; the project builds the Rust core
+itself. It cannot log yet either.
+
 ## Documentation
 
 - [Design spec](docs/V1_DESIGN_SPEC.md): architecture, decisions, milestones.

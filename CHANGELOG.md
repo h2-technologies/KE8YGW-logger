@@ -12,7 +12,10 @@
 - Plan: Winter Field Day 2027 is a side-by-side trial with N3FJP as the official
   log. The iOS app is part of v1. N3FJP outbound will use N3FJP's network
   protocol if it passes a test on a copied log; SQL write-back was dropped.
-- Milestone 0: 18-crate Rust workspace at version `1.0.0-alpha.0`, with the
+- The iOS app was restarted on the v1 core. It keeps its bundle id, team and
+  icon, needs iOS 17, and for now only shows the core's version. The v0.5.1
+  screens were not carried over.
+- Milestone 0: 19-crate Rust workspace at version `1.0.0-alpha.0`, with the
   `ke8ygw`, `ke8ygw-node`, `ke8ygw-tui` and `ke8ygw-relay` binaries answering
   `--version` and `--help`.
 - A layering test (`crates/ke8ygw-testkit/tests/layering.rs`) enforces the

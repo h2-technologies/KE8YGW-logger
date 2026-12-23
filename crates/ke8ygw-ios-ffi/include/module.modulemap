@@ -1,0 +1,4 @@
+module KE8YGWCore {
+    header "ke8ygw_ios_ffi.h"
+    export *
+}

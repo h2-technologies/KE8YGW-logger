@@ -1,0 +1,28 @@
+[package]
+name = "ke8ygw-ios-ffi"
+description = "C interface that embeds a node in the iOS app, carrying the Node API's JSON-RPC messages in process."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+ke8ygw-types.workspace = true
+ke8ygw-proposal.workspace = true
+ke8ygw-node.workspace = true
+serde_json = "1"
+
+# `unsafe` is denied, not forbidden, so the C interface module can opt in with
+# `#[allow(unsafe_code)]`. Nothing else in this crate may use it.
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
+unimplemented = "warn"
